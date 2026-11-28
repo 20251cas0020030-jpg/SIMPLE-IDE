@@ -46,6 +46,15 @@ $arch = if ($env:SIMPLEIDE_PKG_ARCH) {
 $pkgType = if ($env:SIMPLEIDE_PKG_TYPE) { $env:SIMPLEIDE_PKG_TYPE } else { $null }
 $artifactBase = "simpleide-v$version-$os-$arch"
 
+# The Makefile exports SIMPLEIDE_PKG_VARIANT (nojavafx, javafx22 or javafx23)
+# so the Windows package names match the Linux/macOS convention. Without this
+# the release upload glob cannot tell the jpackage archives apart from the
+# staged fat JARs.
+$variant = $env:SIMPLEIDE_PKG_VARIANT
+if ($variant) {
+    $artifactBase = "$artifactBase-$variant"
+}
+
 $validOs = @("linux", "macos", "windows")
 $validArch = @("x86", "x64", "arm64")
 if ($validOs -notcontains $os) {

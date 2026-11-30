@@ -62,6 +62,14 @@ $arch = if ($env:SIMPLEIDE_PKG_ARCH) {
 
 $artifactBase = "simpleide-v$version-$os-$arch"
 
+# The package names carry the media variant (nojavafx, javafx22, javafx23);
+# use the same value scripts/package.ps1 used so the validator looks for the
+# files that were actually produced.
+$variant = $env:SIMPLEIDE_PKG_VARIANT
+if ($variant) {
+    $artifactBase = "$artifactBase-$variant"
+}
+
 function Fail([string]$message) {
     throw "PACKAGE VALIDATION FAILED: $message"
 }

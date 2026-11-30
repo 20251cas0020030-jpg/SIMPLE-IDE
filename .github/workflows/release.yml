@@ -138,7 +138,10 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: package-linux-${{ matrix.pkg_arch }}-${{ matrix.variant }}-jdk${{ matrix.java }}
-          path: simpleide/target/pkg/simpleide-v*-linux-${{ matrix.pkg_arch }}-${{ matrix.variant }}.*
+          # Match both the installers (<variant>.deb/.rpm/.zip) and the staged
+          # fat JAR (<variant>-with-deps.jar); the trailing dot-only glob used
+          # to drop the JAR.
+          path: simpleide/target/pkg/simpleide-v*-linux-${{ matrix.pkg_arch }}-${{ matrix.variant }}*
           if-no-files-found: error
           retention-days: 1
 
@@ -296,6 +299,10 @@ jobs:
       - name: Validate the macOS minimum version
         if: matrix.pkg_os == 'macos'
         shell: bash
+        env:
+          # The package name carries the media variant, so the validator must
+          # look for the same file scripts/package.sh produced.
+          SIMPLEIDE_PKG_VARIANT: ${{ matrix.variant }}
         run: sh scripts/validate-package.sh
 
       - name: Upload native package artifact
